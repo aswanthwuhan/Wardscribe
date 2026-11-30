@@ -73,4 +73,3 @@ test('audio MIME accepts recordings with missing browser metadata and rejects ar
   assert.equal(audioMime({type:'video/mp4',name:'fictional.mp4'}),'audio/mp4');
   assert.throws(()=>audioMime({type:'text/plain',name:'notes.txt'}),/supported audio/i);
 });
-

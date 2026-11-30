@@ -11,7 +11,7 @@ window.addEventListener('message',event=>{
 byId('open-dashboard').onclick=()=>{
  try {
   pending=byId('key').value.trim()?getProvider():{key:'',model:byId('model').value.trim()};
-  frame.src='./rounds/';frame.hidden=false;byId('welcome').hidden=true;
+  frame.src='./rounds/?v=20261130-patient-first';frame.hidden=false;byId('welcome').hidden=true;
   document.body.classList.add('dashboard-open');document.title='WardScribe · Main dashboard';
  } catch(error) {byId('status').textContent=error.message;}
 };

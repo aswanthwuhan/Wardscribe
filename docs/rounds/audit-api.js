@@ -1,7 +1,7 @@
 import {setupProvider} from '../provider.js';
 import {processedSamples} from '../prepared-samples.js';
 import {demo,newEncounter,validateContent,updateEncounter,matchPatients,str,fail} from './domain.js';
-import {analyze,model} from './gemini.js';
+import {analyze,model} from './gemini.js?v=20261130-patient-first';
 
 const storageKey = 'wardscribe-fictional-audit-v2';
 function initialState() {

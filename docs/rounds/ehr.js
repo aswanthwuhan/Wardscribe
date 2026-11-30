@@ -1,4 +1,4 @@
-import {auditFetch as fetch} from './audit-api.js';
+import {auditFetch as fetch} from './audit-api.js?v=20261130-patient-first';
 const fields=['history','examination','medicines','allergies','suspectedADR','assessment','prescriptions','plan'];
 export function prepareMapping(encounter,patientId){
  if(encounter?.reviewed!==true)throw new Error('Only a reviewed note can be filled.');

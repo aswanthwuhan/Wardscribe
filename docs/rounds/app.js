@@ -1,6 +1,6 @@
 'use strict';
-import {auditFetch as fetch} from './audit-api.js';
-import {requestMicrophone,discardCapture,createAudioRecorder,audioMime} from './recording.js';
+import {auditFetch as fetch} from './audit-api.js?v=20261130-patient-first';
+import {requestMicrophone,discardCapture,createAudioRecorder,audioMime} from './recording.js?v=20261130-patient-first';
 const $ = id => document.getElementById(id);
 const state = { patients: [], encounter: null, candidate: null, confirmedPatient: null, mode: 'record', audio: null, mimeType: '', recorder: null, stream: null, busy: false, previewURL: null, dirty: false };
 const noteLabels = { history: 'Patient account / history', examination: 'Examination findings', medicines: 'Current medicines', allergies: 'Allergies', suspectedADR: 'Suspected adverse drug reactions', assessment: 'Clinician assessment', prescriptions: 'New prescriptions', plan: 'Plan' };
