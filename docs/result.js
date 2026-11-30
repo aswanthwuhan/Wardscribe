@@ -10,6 +10,6 @@ if (!['1', '2'].includes(demo)) {
   document.getElementById('case-title').textContent = 'Demo '+demo+' · Draft ready';
   document.getElementById('recording-audio').src = './audio/'+file;
   document.getElementById('recording').hidden = false;
-  renderDraft(document.getElementById('output'),preparedSamples[file],'Saved encounter summary');
+  renderDraft(document.getElementById('output'),preparedSamples[file],'Saved transcript');
   status.textContent = 'Review the saved note and proposed actions alongside the source recording.';
 }

@@ -1,22 +1,14 @@
-import {preparedSamples} from '../prepared-samples.js';
-import {demo,newEncounter,validateContent,updateEncounter,sections,matchPatients,str,fail} from './domain.js';
+import {processedSamples} from '../prepared-samples.js';
+import {demo,newEncounter,validateContent,updateEncounter,matchPatients,str,fail} from './domain.js';
 import {analyze,model} from './gemini.js';
 
-const storageKey = 'wardscribe-fictional-audit-v1';
+const storageKey = 'wardscribe-fictional-audit-v2';
 function initialState() {
   const patients = [1,2].map((number,index) => ({
     id:'DEMO-'+number,name:'Demo Patient '+number,bed:index ? '21' : '12',gender:'Not recorded',age:'—'
   }));
   const encounters = patients.map((patient,index) => {
-    const sample = preparedSamples['demo-'+(index+1)+'.mp4'];
-    const note = Object.fromEntries(sections.map(key => [key,'']));
-    note.assessment = sample.note;
-    const content = validateContent({
-      transcript:[{id:'L1',speaker:'Saved encounter summary',text:sample.transcript,unclear:false}],
-      note,
-      tasks:sample.actions.map(action=>({...action,sourceIds:['L1']})),
-      uncertainties:[]
-    });
+    const content = validateContent(processedSamples['demo-'+(index+1)+'.mp4']);
     return {...newEncounter(content,'saved-audio'),id:'demo-'+(index+1),patientId:patient.id};
   });
   return {patients,encounters,doctors:[{name:'Dr Aswanth Krishnan',designation:'Resident'}]};
