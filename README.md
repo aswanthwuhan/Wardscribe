@@ -52,3 +52,7 @@ docker compose config
 ```
 
 Official integration references: https://ai.google.dev/gemini-api/docs/audio and https://ai.google.dev/gemini-api/docs/structured-output . Live Gemini inference needs a user-provided server key; the prepared demo needs none.
+
+## GitHub Pages tester
+
+Open https://aswanthwuhan.github.io/Wardscribe/ for the prepared fictional example, Demo 1 and Demo 2 playback, and optional live testing with your own Gemini key. The static demo sends audio directly to Google only after consent and Generate draft. Use the Docker setup for persistent encounters, team actions and the mock EHR.
