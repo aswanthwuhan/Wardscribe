@@ -1,3 +1,5 @@
+import {preparedSamples} from './prepared-samples.js';
+
 const byId = id => document.getElementById(id);
 const status = byId('status');
 const output = byId('output');
@@ -14,31 +16,29 @@ function show(heading, value) {
   output.append(title, text);
 }
 
-function render(draft) {
+function render(draft, transcriptHeading = 'Transcript') {
   if (typeof draft.transcript !== 'string' || typeof draft.note !== 'string' || !Array.isArray(draft.actions)) {
     throw new Error('Gemini returned an incomplete draft.');
   }
   output.replaceChildren();
-  show('Transcript', draft.transcript);
+  show(transcriptHeading, draft.transcript);
   show('Clinical note', draft.note);
   show('Proposed actions', draft.actions.map(action => [action.title, action.owner, action.due].filter(Boolean).join(' · ')).join('\n') || 'No agreed actions identified.');
 }
 
-byId('prepared').onclick = () => {
-  render({
-    transcript: 'Patient: I have had fever for two days. I feel tired.\nDoctor: Current medicines and allergies need verification. I will review the pending report at three. Repeat [unclear] tomorrow.',
-    note: 'Patient reports fever and tiredness. Verify medicines and allergies. Clarify the obscured repeat instruction before creating an order.',
-    actions: [{title:'Review the pending report', owner:'Owner to confirm', due:'“At three” — confirm time'}]
-  });
-  status.textContent = 'Prepared fictional example. No Gemini request was made.';
-};
 byId('clear').onclick = () => { byId('key').value = ''; };
 function select(value, label) {
   source = value;
   byId('selected').textContent = label || 'No audio selected.';
 }
 for (const button of document.querySelectorAll('[data-sample]')) {
-  button.onclick = () => select(button.dataset.sample, button.dataset.sample + ' selected');
+  button.onclick = () => {
+    const sample = button.dataset.sample;
+    select(sample, sample + ' selected');
+    render(preparedSamples[sample], 'Saved encounter summary');
+    status.textContent = 'Saved demo preview for '+sample+'. No API key needed.';
+    status.scrollIntoView({block:'nearest'});
+  };
 }
 byId('upload').onchange = () => {
   const file = byId('upload').files[0];

@@ -8,9 +8,8 @@
 <body><main>
 <header><a href="https://github.com/aswanthwuhan/Wardscribe">Source on GitHub</a><h1>WardScribe</h1><p>Record a ward-round encounter and review the proposed checklist.</p></header>
 <section aria-labelledby="samples"><h2 id="samples">Try the recordings</h2>
-<p>Use fictional test cases only. The prepared example runs without an API key.</p>
+<p>Use fictional test cases only. Select either demo to see its saved preview without an API key.</p>
 <div class="samples">
-<article><h3>Prepared fictional example</h3><audio controls preload="none" src="./audio/fictional-demo.wav"></audio><button id="prepared">Show prepared checklist</button></article>
 <article><h3>Demo 1 <small>10:01</small></h3><audio controls preload="none" src="./audio/demo-1.mp4"></audio><button data-sample="demo-1.mp4">Use Demo 1</button></article>
 <article><h3>Demo 2 <small>4:59</small></h3><audio controls preload="none" src="./audio/demo-2.mp4"></audio><button data-sample="demo-2.mp4">Use Demo 2</button></article>
 </div></section>
@@ -23,6 +22,6 @@
 <label class="consent"><input id="consent" type="checkbox">I confirm this is fictional audio and consent to sending it to Google Gemini.</label>
 <div class="buttons"><button id="generate">Generate draft</button></div>
 </section>
-<section aria-labelledby="results"><h2 id="results">Draft for review</h2><p id="status" role="status">Choose a prepared example or generate a draft.</p><div id="output"></div></section>
+<section aria-labelledby="results"><h2 id="results">Draft for review</h2><p id="status" role="status">Choose Demo 1 or Demo 2, or generate a fresh draft.</p><div id="output"></div></section>
 <footer>The Docker edition includes the shared Team board and mock EHR workflow.</footer>
 </main></body></html>

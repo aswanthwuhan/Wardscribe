@@ -55,4 +55,4 @@ Official integration references: https://ai.google.dev/gemini-api/docs/audio and
 
 ## GitHub Pages tester
 
-Open https://aswanthwuhan.github.io/Wardscribe/ for the prepared fictional example, Demo 1 and Demo 2 playback, and optional live testing with your own Gemini key. The static demo sends audio directly to Google only after consent and Generate draft. Use the Docker setup for persistent encounters, team actions and the mock EHR.
+Open https://aswanthwuhan.github.io/Wardscribe/ for Demo 1 and Demo 2 playback and key-free saved previews, and optional live testing with your own Gemini key. The static demo sends audio directly to Google only after consent and Generate draft. Use the Docker setup for persistent encounters, team actions and the mock EHR.
