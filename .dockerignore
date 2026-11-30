@@ -1,0 +1,7 @@
+.env
+.env.*
+data
+.git
+.omx
+node_modules
+test-results
