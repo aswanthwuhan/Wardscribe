@@ -1,4 +1,4 @@
-import {preparedSamples} from './prepared-samples.js';
+import {renderDraft} from './result-view.js';
 
 const byId = id => document.getElementById(id);
 const status = byId('status');
@@ -8,37 +8,10 @@ let source;
 let recorder;
 let busy = false;
 
-function show(heading, value) {
-  const title = document.createElement('h3');
-  title.textContent = heading;
-  const text = document.createElement('pre');
-  text.textContent = value;
-  output.append(title, text);
-}
-
-function render(draft, transcriptHeading = 'Transcript') {
-  if (typeof draft.transcript !== 'string' || typeof draft.note !== 'string' || !Array.isArray(draft.actions)) {
-    throw new Error('Gemini returned an incomplete draft.');
-  }
-  output.replaceChildren();
-  show(transcriptHeading, draft.transcript);
-  show('Clinical note', draft.note);
-  show('Proposed actions', draft.actions.map(action => [action.title, action.owner, action.due].filter(Boolean).join(' · ')).join('\n') || 'No agreed actions identified.');
-}
-
 byId('clear').onclick = () => { byId('key').value = ''; };
 function select(value, label) {
   source = value;
   byId('selected').textContent = label || 'No audio selected.';
-}
-for (const button of document.querySelectorAll('[data-sample]')) {
-  button.onclick = () => {
-    const sample = button.dataset.sample;
-    select(sample, sample + ' selected');
-    render(preparedSamples[sample], 'Saved encounter summary');
-    status.textContent = 'Saved demo preview for '+sample+'. No API key needed.';
-    status.scrollIntoView({block:'nearest'});
-  };
 }
 for (const button of document.querySelectorAll('[data-live-sample]')) {
   button.onclick = () => {
@@ -131,7 +104,7 @@ byId('generate').onclick = async () => {
     if (!response.ok) throw new Error('Gemini returned HTTP '+response.status+'. Check your key, model access, and quota.');
     const data = await response.json();
     const result = data.candidates?.[0]?.content?.parts?.filter(part => !part.thought).map(part => part.text || '').join('');
-    render(JSON.parse(result || '{}'));
+    renderDraft(output, JSON.parse(result || '{}'));
     status.textContent = 'Gemini draft ready. Review all details and proposed actions.';
   } catch (error) {
     status.textContent = error.name === 'TimeoutError' ? 'Gemini timed out. Try a shorter recording.' :
