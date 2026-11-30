@@ -2,6 +2,14 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {requestMicrophone,discardCapture} from '../public/recording.js';
 
+test('recorder initialization failure releases microphone tracks',async()=>{
+ const {createAudioRecorder}=await import('../public/recording.js');
+ let stopped=false;
+ class BrokenRecorder {static isTypeSupported(){return true;} constructor(){throw new Error('unsupported recorder');}}
+ assert.throws(()=>createAudioRecorder({getTracks:()=>[{stop(){stopped=true;}}]},BrokenRecorder),/unsupported recorder/);
+ assert.equal(stopped,true);
+});
+
 test('pending microphone prompt times out and releases a late stream',async()=>{
  let accept;let stopped=false;const pending=new Promise(r=>{accept=r;});
  await assert.rejects(()=>requestMicrophone(()=>pending,10),/Microphone permission/);

@@ -1,3 +1,4 @@
+import {setupProvider} from '../provider.js';
 import {processedSamples} from '../prepared-samples.js';
 import {demo,newEncounter,validateContent,updateEncounter,matchPatients,str,fail} from './domain.js';
 import {analyze,model} from './gemini.js';
@@ -14,15 +15,24 @@ function initialState() {
   return {patients,encounters,doctors:[{name:'Dr Aswanth Krishnan',designation:'Resident'}]};
 }
 function load() {
-  const saved = localStorage.getItem(storageKey);
-  return saved ? JSON.parse(saved) : initialState();
+  try {const saved=localStorage.getItem(storageKey);return saved ? JSON.parse(saved) : initialState();} catch {throw new Error('Saved demo data could not be read. Reset saved demo edits, or allow browser storage.');}
 }
 const json = (body,status=200) => new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});
 const save = state => localStorage.setItem(storageKey,JSON.stringify(state));
 const configured = () => Boolean(document.getElementById('audit-key')?.value.trim());
-document.getElementById('audit-key')?.addEventListener('input',()=>{
-  document.getElementById('api-status').textContent = configured() ? 'Gemini key configured' : 'Demo ready · key not set';
+if(document.getElementById('audit-key')) setupProvider({keyId:'audit-key',modelId:'audit-model',statusId:'audit-provider-status',checkId:'audit-check',clearId:'audit-clear-key',showId:'audit-show'});
+for(const event of ['input','click']) document.getElementById('audit-key')?.closest('section').addEventListener(event,()=>{
+ document.getElementById('api-status').textContent=configured()?'Key entered · see connection status above':'Demo ready · key not set';
 });
+window.addEventListener('message',event=>{
+ if(window.parent===window || event.source!==window.parent || event.origin!==location.origin || event.data?.type!=='wardscribe-config') return;
+ if(typeof event.data.key!=='string' || typeof event.data.model!=='string') return;
+ document.getElementById('audit-key').value=event.data.key;
+ document.getElementById('audit-model').value=event.data.model;
+ document.getElementById('audit-key').dispatchEvent(new Event('input',{bubbles:true}));
+});
+if(window.parent!==window) window.parent.postMessage({type:'wardscribe-ready'},location.origin);
+
 document.getElementById('clear-audit')?.addEventListener('click',()=>{
   if (!confirm('Reset all fictional audit edits in this browser?')) return;
   localStorage.removeItem(storageKey);

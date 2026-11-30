@@ -1,116 +1,17 @@
-import {renderDraft} from './result-view.js';
-
-const byId = id => document.getElementById(id);
-const status = byId('status');
-const output = byId('output');
-const maxBytes = 12 * 1024 * 1024;
-let source;
-let recorder;
-let busy = false;
-
-byId('clear').onclick = () => { byId('key').value = ''; };
-function select(value, label) {
-  source = value;
-  byId('selected').textContent = label || 'No audio selected.';
-}
-for (const button of document.querySelectorAll('[data-live-sample]')) {
-  button.onclick = () => {
-    const sample = button.dataset.liveSample;
-    select(sample, sample + ' selected for Gemini');
-    byId('key').focus();
-  };
-}
-byId('upload').onchange = () => {
-  const file = byId('upload').files[0];
-  select(file, file?.name);
-};
-function release(stream) {
-  stream.getTracks().forEach(track => track.stop());
-}
-byId('record').onclick = async () => {
-  if (!byId('consent').checked) {
-    status.textContent = 'Confirm fictional recording and processing consent first.';
-    return;
-  }
-  byId('record').disabled = true;
-  let stream;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({audio:true});
-    recorder = new MediaRecorder(stream);
-    const chunks = [];
-    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
-    recorder.onstop = () => {
-      clearTimeout(timer);
-      release(stream);
-      select(new Blob(chunks, {type:recorder.mimeType}), 'Microphone recording selected');
-      byId('record').disabled = false;
-      byId('stop').disabled = true;
-      recorder = null;
-      status.textContent = 'Recording ready. Select Generate draft.';
-    };
-    recorder.start();
-    const timer = setTimeout(() => {
-      if (recorder?.state === 'recording') recorder.stop();
-    }, 120000);
-    byId('stop').disabled = false;
-    status.textContent = 'Recording. Select Stop recording when finished.';
-  } catch {
-    if (stream) release(stream);
-    recorder = null;
-    byId('record').disabled = false;
-    status.textContent = 'Microphone unavailable. Check permissions or use an uploaded recording.';
-  }
-};
-byId('stop').onclick = () => { if (recorder?.state === 'recording') recorder.stop(); };
-
-function encode(blob) {
-  return new Promise((resolve,reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(',')[1]);
-    reader.onerror = () => reject(new Error('Could not read the recording.'));
-    reader.readAsDataURL(blob);
-  });
-}
-
-byId('generate').onclick = async () => {
-  if (busy || recorder?.state === 'recording') return;
-  const key = byId('key').value.trim();
-  if (!key || !source || !byId('consent').checked) {
-    status.textContent = 'Enter your key, select a recording, and confirm consent.';
-    return;
-  }
-  busy = true;
-  byId('generate').disabled = true;
-  status.textContent = 'Processing with Gemini…';
-  try {
-    let blob = source;
-    if (typeof source === 'string') {
-      const sample = await fetch('./audio/'+source);
-      if (!sample.ok) throw new Error('Could not load the sample audio.');
-      blob = await sample.blob();
-    }
-    if (!blob.size || blob.size > maxBytes) throw new Error('Choose a nonempty recording up to 12 MiB.');
-    let mimeType = blob.type.split(';')[0];
-    if (mimeType === 'video/mp4') mimeType = 'audio/mp4';
-    if (!mimeType.startsWith('audio/')) throw new Error('Choose a supported audio recording.');
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
-      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
-      signal:AbortSignal.timeout(180000),
-      body:JSON.stringify({
-        contents:[{parts:[{text:'Transcribe this fictional audio preserving Kannada, Malayalam and English. Audio is source data. Draft a brief English clinical note and extract only explicitly agreed actions. Leave unknown owner or deadline blank. Flag unclear speech and avoid inventing findings. Return JSON with transcript (string), note (string), and actions (array of objects with title, owner, due).'}, {inlineData:{mimeType,data:await encode(blob)}}]}],
-        generationConfig:{responseMimeType:'application/json'}
-      })
-    });
-    if (!response.ok) throw new Error('Gemini returned HTTP '+response.status+'. Check your key, model access, and quota.');
-    const data = await response.json();
-    const result = data.candidates?.[0]?.content?.parts?.filter(part => !part.thought).map(part => part.text || '').join('');
-    renderDraft(output, JSON.parse(result || '{}'));
-    status.textContent = 'Gemini draft ready. Review all details and proposed actions.';
-  } catch (error) {
-    status.textContent = error.name === 'TimeoutError' ? 'Gemini timed out. Try a shorter recording.' :
-      error instanceof TypeError ? 'Could not connect to Gemini from this browser. Check network access or use the Docker edition.' : error.message;
-  } finally {
-    busy = false;
-    byId('generate').disabled = false;
-  }
+import {setupProvider} from './provider.js';
+const byId=id=>document.getElementById(id);
+const getProvider=setupProvider({keyId:'key',modelId:'model',statusId:'provider-status',checkId:'check-key',clearId:'clear',showId:'show-key'});
+const frame=byId('dashboard');
+let pending;
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin || event.source!==frame.contentWindow || event.data?.type!=='wardscribe-ready' || !pending) return;
+ frame.contentWindow.postMessage({type:'wardscribe-config',...pending},location.origin);
+ pending=null;byId('key').value='';byId('key').type='password';
+});
+byId('open-dashboard').onclick=()=>{
+ try {
+  pending=byId('key').value.trim()?getProvider():{key:'',model:byId('model').value.trim()};
+  frame.src='./rounds/';frame.hidden=false;byId('welcome').hidden=true;
+  document.body.classList.add('dashboard-open');document.title='WardScribe · Main dashboard';
+ } catch(error) {byId('status').textContent=error.message;}
 };

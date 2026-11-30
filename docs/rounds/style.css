@@ -73,3 +73,5 @@
 
 .urgent-action { background:#fff1f2; color:#802332; }
 .urgent-badge { display:inline-block; color:#9b1c31; background:#ffe0e6; padding:3px 8px; border-radius:4px; font-weight:700; margin-inline-end:8px; }
+
+#capture-inputs{border:0;padding:0;margin:0;min-width:0}#capture-inputs:disabled{opacity:.55}#capture-gate{line-height:1.6;color:var(--teal)}

@@ -1,27 +1,13 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
-<title>WardScribe · Try the demo</title><link rel="stylesheet" href="./demo.css"><script type="module" src="./demo.js"></script>
-</head>
-<body><main>
-<header><a href="https://github.com/aswanthwuhan/Wardscribe">Source on GitHub</a><h1>WardScribe</h1><p><a href="./rounds/">Open Ward rounds with Demo Patient 1 and 2</a></p><p>Record a ward-round encounter and review the proposed checklist.</p></header>
-<section aria-labelledby="samples"><h2 id="samples">Try the recordings</h2>
-<p>Use fictional test cases only. View a saved result without an API key, or run the same recording with your own Gemini key.</p>
-<div class="samples">
-<article><h3>Demo 1 <small>10:01</small></h3><audio controls preload="none" src="./audio/demo-1.mp4"></audio><div class="buttons"><a class="button-link" href="./rounds/?encounter=demo-1" aria-label="View saved result for Demo 1">View saved result</a><button class="secondary" data-live-sample="demo-1.mp4" aria-label="Run Demo 1 with Gemini">Run with Gemini</button></div></article>
-<article><h3>Demo 2 <small>4:59</small></h3><audio controls preload="none" src="./audio/demo-2.mp4"></audio><div class="buttons"><a class="button-link" href="./rounds/?encounter=demo-2" aria-label="View saved result for Demo 2">View saved result</a><button class="secondary" data-live-sample="demo-2.mp4" aria-label="Run Demo 2 with Gemini">Run with Gemini</button></div></article>
-</div></section>
-<section aria-labelledby="live"><h2 id="live">Try live Gemini processing</h2>
-<p>Use a dedicated test key. WardScribe keeps it in this page and sends it directly to Google with your selected audio. Requests use your Gemini quota and may incur charges.</p>
-<label for="key">Your Gemini API key</label><input id="key" type="password" autocomplete="off" spellcheck="false"><button id="clear" type="button">Clear key</button>
-<label for="upload">Choose a recording (up to 12 MiB)</label><input id="upload" type="file" accept="audio/*,.mp4,.webm">
-<div class="buttons"><button id="record">Record audio</button><button id="stop" disabled>Stop recording</button></div>
-<p id="selected">No audio selected.</p>
-<label class="consent"><input id="consent" type="checkbox">I confirm this is fictional audio and consent to sending it to Google Gemini.</label>
-<div class="buttons"><button id="generate">Generate draft</button></div>
-</section>
-<section aria-labelledby="results"><h2 id="results">Draft for review</h2><p id="status" role="status">Choose Demo 1 or Demo 2, or generate a fresh draft.</p><div id="output"></div></section>
-<footer>The Docker edition includes the shared Team board and mock EHR workflow.</footer>
-</main></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com; media-src 'self' blob:; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<title>WardScribe · Get started</title><link rel="stylesheet" href="./demo.css"><script type="module" src="./demo.js"></script></head>
+<body><main id="welcome"><header><a href="https://github.com/aswanthwuhan/Wardscribe">Source on GitHub</a><h1>WardScribe</h1><p>A clearer round starts with the right patient.</p></header>
+<section><h2>Connect Gemini</h2><p>Enter your test key, then open the dashboard. Choose a patient or create one, confirm their ID, and record or upload audio there.</p>
+<label for="key">Your Gemini API key</label><input id="key" type="password" autocomplete="off" spellcheck="false">
+<label for="model">Gemini model ID</label><input id="model" list="model-list" value="gemini-3.5-flash-lite" autocomplete="off"><datalist id="model-list"></datalist>
+<div class="buttons"><button id="check-key" type="button">Check connection</button><button id="show-key" type="button">Show key</button><button id="clear" type="button">Clear key</button></div><p id="provider-status" role="status">Gemini · key not set</p>
+<p>Provider: Google Gemini. The key stays in memory for this open workspace and is cleared on reload. Audio is sent to Google only after consent and Generate draft. Requests use your Gemini quota and may incur charges.</p>
+<div class="buttons"><button id="open-dashboard" type="button">Open main dashboard →</button></div><p id="status" role="status">You can also continue without a key to explore the saved fictional demos.</p></section>
+<section><h2>Your round, in order</h2><ol><li>Choose an existing patient or create a fictional patient.</li><li>Confirm the patient ID.</li><li>Record live audio, upload a recording, or enter notes.</li><li>Generate and review the transcript, note and proposed actions.</li></ol><p>Fictional cases only. Recording is transcribed after Stop and Generate draft.</p></section>
+</main><iframe id="dashboard" title="WardScribe main dashboard" hidden allow="microphone 'self'"></iframe></body></html>
