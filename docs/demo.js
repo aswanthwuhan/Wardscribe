@@ -40,6 +40,13 @@ for (const button of document.querySelectorAll('[data-sample]')) {
     status.scrollIntoView({block:'nearest'});
   };
 }
+for (const button of document.querySelectorAll('[data-live-sample]')) {
+  button.onclick = () => {
+    const sample = button.dataset.liveSample;
+    select(sample, sample + ' selected for Gemini');
+    byId('key').focus();
+  };
+}
 byId('upload').onchange = () => {
   const file = byId('upload').files[0];
   select(file, file?.name);
