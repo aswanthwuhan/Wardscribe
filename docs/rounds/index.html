@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#164e47">
+  <title>WardScribe · A clearer round</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" type="module"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="./"><span class="brand-icon">w<span>+</span></span><span>WardScribe<small>A CLEARER ROUND</small></span></a>
+    <div class="workspace-label">YOUR WORKSPACE</div>
+    <nav><a class="nav-item active" href="./">◉ <span>Ward rounds</span><span class="pill">02</span></a><a class="nav-item" href="./?team=1" target="_blank" rel="noopener">↗ <span>Team board</span></a><a class="nav-item" href="./ehr.html" target="_blank" rel="noopener">▤ <span>Mock EHR</span></a></nav>
+    <div class="side-card"><span class="eyebrow">BUILT FOR THE BEDSIDE</span><p>Less typing.<br>More listening.</p><span>ಕನ್ನಡ · English · മലയാളം</span></div>
+    <div class="profile"><span class="avatar">AK</span><div><strong>Dr Aswanth Krishnan</strong><small>Resident · General medicine</small></div></div>
+  </aside>
+  <main>
+    <header class="topbar"><span>General medicine <span class="divider">/</span> <strong>Ward rounds</strong></span><span class="prototype"><i></i> Fictional prototype</span></header>
+    <section class="page-heading"><div><div class="eyebrow">YOUR VOICE. A SHARED PLAN.</div><h1 id="page-title">A clearer round starts here.</h1><p>Capture the conversation. Review the details. Keep the team in step.</p></div><a class="button secondary" href="./?team=1" target="_blank" rel="noopener">↗ Open team session</a></section>
+    <section class="card"><a href="../">Back to recordings</a><p><strong>Fictional audit workspace.</strong> Changes are saved in this browser, including across tabs. For fresh processing, use a test key. Consented input is sent directly to Gemini.</p><label for="audit-key">Gemini API key for optional live processing</label> <input id="audit-key" type="password" autocomplete="off"><button id="clear-audit" class="button secondary" type="button">Reset saved demo edits</button></section><div id="message" role="status" aria-live="polite" hidden></div>
+    <section id="round-view">
+      <div class="top-grid">
+        <section class="card patient-card">
+          <div class="card-heading"><div><span class="eyebrow">01 / IDENTIFY</span><h2>The right patient, every time.</h2></div><span class="step-icon">⌕</span></div>
+          <div class="search-row"><label class="sr-only" for="patient-search">Find patient by name or bed</label><input id="patient-search" placeholder="Name or bed · try “bed twelve”"><button id="search-patient" class="button secondary">Find</button></div>
+          <div class="patient-tools"><button id="voice-command" class="text-button">♩ Say “Next patient, bed twelve”</button><button id="next-patient" class="text-button">Next patient →</button></div>
+          <div id="patient-results" class="patient-results"></div>
+          <div id="patient-confirmation" hidden></div>
+          <details class="manual-setup"><summary>Set up a fictional patient manually</summary><form id="patient-form"><label>Name<input name="name" required maxlength="100"></label><div class="form-row"><label>Bed<input name="bed" required maxlength="20"></label><label>Age<input name="age" type="number" min="0" max="120" required></label><label>Recorded gender<select name="gender"><option>Not recorded</option><option>Female</option><option>Male</option><option>Other</option></select></label></div><button class="button secondary" type="submit">Add patient</button></form></details>
+          <p class="fineprint">Suggestions never link a chart automatically. Confirm the patient ID before sharing.</p>
+        </section>
+        <section class="card capture-card">
+          <div class="card-heading"><div><span class="eyebrow">02 / CAPTURE</span><h2>Start with a conversation.</h2></div><span id="api-status" class="status-tag">Checking Gemini…</span></div>
+          <div class="capture-tabs" role="tablist" aria-label="Capture method"><button role="tab" aria-selected="true" data-mode="record">Live recording</button><button role="tab" aria-selected="false" data-mode="upload">Upload audio</button><button role="tab" aria-selected="false" data-mode="text">Typed notes</button></div>
+          <div class="language-row"><label for="language">Conversation language</label><select id="language"><option value="kn">Kannada + English</option><option value="ml">Malayalam + English</option><option value="en">English</option><option value="mixed">Kannada + Malayalam + English</option></select></div>
+          <div id="record-panel" class="capture-panel"><div class="language-row"><label for="microphone-input">Microphone</label><select id="microphone-input"><option value="">System default</option></select><button id="refresh-microphones" type="button" class="button secondary">Find microphones</button></div><p class="fineprint">Pair your stethoscope mic in your device settings first. If it appears as a microphone, select it here.</p><div class="record-visual"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><p id="record-status">A moment to listen.</p><span class="muted">Record now. Generate the draft when you stop.</span><div class="record-controls"><button id="start-recording" class="button primary">● Start recording</button><button id="stop-recording" class="button danger" hidden>■ Stop recording</button></div></div>
+          <div id="upload-panel" class="capture-panel" hidden><label class="upload-zone" for="audio-upload"><span class="upload-symbol">↥</span><strong>Bring a recording into the round</strong><span>Choose recordings from one or more devices · up to 12 MB each</span><input id="audio-upload" type="file" multiple accept="audio/*,.webm,.mp4"></label><label id="upload-picker-label" hidden>Recording to process <select id="upload-picker"></select></label><p id="upload-status" class="muted"></p></div>
+          <div id="text-panel" class="capture-panel" hidden><label for="typed-notes" class="sr-only">Saved transcript or typed clinical notes</label><textarea id="typed-notes" rows="5" placeholder="Paste a saved transcript or type your fictional encounter here…"></textarea></div>
+          <audio id="audio-preview" controls hidden></audio>
+          <label class="check-label"><input id="consent" type="checkbox">I confirm consent to record or process this fictional encounter. Audio/text processing uses Gemini when configured.</label>
+          <label class="check-label"><input id="retain-audio" type="checkbox">Separate consent: keep audio in this browser session for replay. Cleared on reload.</label>
+          <div class="capture-footer"><span class="fineprint">Phone or laptop microphone. No special device needed.</span><button id="process-audio" class="button primary">Generate draft →</button></div>
+        </section>
+      </div>
+
+      <section id="encounter-workspace" hidden>
+        <div class="section-heading"><div><span class="eyebrow">03 / REVIEW TOGETHER</span><h2>From conversation to a shared plan.</h2></div><div class="review-actions"><button id="reload-encounter" class="button secondary">Reload saved</button><button id="save-draft" class="button secondary">Save changes</button><button id="review-note" class="button primary">Confirm reviewed note</button></div></div>
+        <div id="encounter-state" class="encounter-state"></div>
+        <div class="review-grid">
+          <details class="card transcript-card" id="source-transcript-panel">
+            <summary>Source transcript <span class="status-tag">Original language</span></summary>
+            <div id="transcript"></div>
+          </details>
+          <section class="card note-card">
+            <div class="card-heading"><h3>Clinical note</h3><span class="status-tag">English</span></div>
+            <p class="fineprint">Fields grow with your text. Drag the bottom edge to adjust the height.</p>
+            <div id="clinical-note"></div>
+          </section>
+        </div>
+        <section class="card checklist-card"><div class="card-heading"><div><span class="eyebrow">A PLAN WITH FOLLOW-THROUGH</span><h3>Actionable checklist</h3></div><span id="task-count" class="status-tag"></span></div><div id="tasks"></div><div id="uncertainties"></div></section>
+      </section>
+    </section>
+    <section id="team-view" hidden><div class="team-intro"><span class="live-dot"></span> Shared local team board · refreshes every 3 seconds <button id="refresh-team" class="text-button">Refresh now</button></div><div id="team-encounters"></div></section>
+    <footer class="page-footer"><span>WardScribe <strong>+</strong></span><span>Fictional cases only · Clinician review required · Local prototype, no clinical deployment</span></footer>
+  </main>
+</body>
+</html>
